@@ -52,3 +52,8 @@ npm run build
 docker compose up -d --build
 ```
 前端访问 `http://localhost:8080`，后端接口文档位于 `http://localhost:8000/docs`。
+
+## 开源协议
+
+本项目采用 [Apache License 2.0](./LICENSE) 协议开源。
+
