@@ -286,11 +286,11 @@ export function Header({
               <AnimatePresence>
                 {pickerOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    initial={{ opacity: 0, y: 4, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                    transition={{ duration: 0.16 }}
-                    className="absolute right-0 mt-2 w-[340px] sm:w-[420px] rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-2xl dark:border-white/15 dark:bg-[#0D1322]/95 z-50"
+                    exit={{ opacity: 0, y: 2, scale: 0.96 }}
+                    transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                    className="origin-top-right absolute right-0 mt-2 w-[340px] sm:w-[420px] rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-2xl dark:border-white/15 dark:bg-[#0D1322]/95 z-50"
                   >
                     <div className="relative mb-2.5">
                       <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
@@ -368,26 +368,37 @@ export function Header({
               </AnimatePresence>
             </div>
 
-            {/* Light/Dark Theme Switcher */}
+            {/* Light/Dark Theme Switcher with layered crossfade */}
             <motion.button
               type="button"
               onClick={onToggleTheme}
-              whileTap={{ scale: 0.94 }}
-              transition={{ type: 'spring', stiffness: 450, damping: 25 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 450, damping: 28 }}
               aria-label="切换浅色与深色主题"
-              className="liquid-glass-pill flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200/80 bg-white/70 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/15"
+              className="liquid-glass-pill relative flex shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-xl border border-slate-200/80 bg-white/70 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/15"
             >
-              {theme === 'dark' ? (
-                <>
-                  <Sun className="h-3.5 w-3.5 text-amber-400" />
-                  <span>浅色玻璃</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-3.5 w-3.5 text-indigo-600" />
-                  <span>深色玻璃</span>
-                </>
-              )}
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={theme}
+                  initial={{ opacity: 0, filter: 'blur(2px)', scale: 0.95 }}
+                  animate={{ opacity: 1, filter: 'blur(0px)', scale: 1 }}
+                  exit={{ opacity: 0, filter: 'blur(2px)', scale: 0.95 }}
+                  transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                  className="flex items-center gap-1.5"
+                >
+                  {theme === 'dark' ? (
+                    <>
+                      <Sun className="h-3.5 w-3.5 text-amber-400" />
+                      <span>浅色玻璃</span>
+                    </>
+                  ) : (
+                    <>
+                      <Moon className="h-3.5 w-3.5 text-indigo-600" />
+                      <span>深色玻璃</span>
+                    </>
+                  )}
+                </motion.span>
+              </AnimatePresence>
             </motion.button>
           </div>
         </div>

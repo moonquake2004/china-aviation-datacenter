@@ -18,6 +18,7 @@ import type { AirlineDataset } from '../data/fleetData';
 import openskyFleetRaw from '../data/openskyDomesticFleet.json';
 import { exportToCsv, exportToJson } from '../utils/exportData';
 import { DataCredibilityBadge } from './DataCredibilityBadge';
+import { AnimatedNumber } from './AnimatedNumber';
 import { LiquidGlassCard } from './LiquidGlassCard';
 
 interface TailRegistryViewProps {
@@ -225,7 +226,9 @@ export function TailRegistryView({ dataset }: TailRegistryViewProps) {
             </div>
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                {dataset.shortName}单机主档案库（已关联 {airlineRows.length} 架）
+                {dataset.shortName}单机主档案库（已关联{' '}
+                <AnimatedNumber value={airlineRows.length} className="font-bold text-sky-600 dark:text-sky-400" />{' '}
+                架）
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 数据源：{backendRows ? 'FastAPI 后端主库' : 'OpenSky aircraftDatabase.csv 开源静态库'}
@@ -235,22 +238,36 @@ export function TailRegistryView({ dataset }: TailRegistryViewProps) {
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/50 p-1 dark:border-white/10 dark:bg-white/5">
-              {(['ALL', 'Airbus', 'Boeing', 'COMAC', 'Bombardier'] as const).map((m) => (
-                <button
-                  key={m}
-                  onClick={() => {
-                    setMfgFilter(m);
-                    setPage(1);
-                  }}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
-                    mfgFilter === m
-                      ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300'
-                      : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
-                  }`}
-                >
-                  {m === 'ALL' ? '全部' : m}
-                </button>
-              ))}
+              {(['ALL', 'Airbus', 'Boeing', 'COMAC', 'Bombardier'] as const).map((m) => {
+                const active = mfgFilter === m;
+                return (
+                  <button
+                    key={m}
+                    onClick={() => {
+                      setMfgFilter(m);
+                      setPage(1);
+                    }}
+                    className="relative rounded-lg px-2 py-1 text-[11px] font-medium transition-colors"
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="tail-mfg-pill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-lg bg-sky-500/20 ring-1 ring-sky-500/35"
+                      />
+                    )}
+                    <span
+                      className={`relative z-10 ${
+                        active
+                          ? 'text-sky-700 dark:text-sky-300'
+                          : 'text-slate-500 hover:text-slate-900 dark:text-slate-400'
+                      }`}
+                    >
+                      {m === 'ALL' ? '全部' : m}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="relative">

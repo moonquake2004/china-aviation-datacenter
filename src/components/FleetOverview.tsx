@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, ArrowDownRight, Minus, Info, Layers, Clock, PlaneTakeoff, Sparkles, Download, ArrowUpDown } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Minus, Info, Download, ArrowUpDown } from 'lucide-react';
 import {
   ALL_AIRLINE_BENCHMARKS,
   type AirlineDataset,
@@ -12,6 +12,7 @@ import { exportToCsv, exportToJson } from '../utils/exportData';
 import { SourceProvenanceBar } from './DataCredibilityBadge';
 import { EChartBox } from './EChartBox';
 import { LiquidGlassCard } from './LiquidGlassCard';
+import { FleetHeroStage } from './FleetHeroStage';
 
 interface FleetOverviewProps {
   dataset: AirlineDataset;
@@ -248,83 +249,13 @@ export function FleetOverview({
   return (
     <div className="space-y-6">
       <SourceProvenanceBar provenance={provenance} />
-      {/* KPI Telemetry Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <LiquidGlassCard className="p-5" interactive delay={0.02}>
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>{dataset.shortName}现役机队总规模</span>
-            <PlaneTakeoff className="h-4 w-4 text-sky-500" />
-          </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-slate-100">
-              {total}
-            </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">架（2026H1 披露）</span>
-          </div>
-          <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {dataset.totalFleet2025FY ? (
-              <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
-                <ArrowUpRight className="h-3.5 w-3.5" />
-                较 2025 年末（{dataset.totalFleet2025FY} 架）净增 {total - dataset.totalFleet2025FY} 架
-              </span>
-            ) : (
-              <span>数据截至 {dataset.cutoffDate}</span>
-            )}
-          </div>
-        </LiquidGlassCard>
-
-        <LiquidGlassCard className="p-5" interactive delay={0.06}>
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>全机队平均机龄</span>
-            <Clock className="h-4 w-4 text-emerald-500" />
-          </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-slate-100">
-              {dataset.avgAgeYears !== null ? dataset.avgAgeYears : '未单独披露'}
-            </span>
-            {dataset.avgAgeYears !== null && (
-              <span className="text-xs text-slate-500 dark:text-slate-400">年</span>
-            )}
-          </div>
-          <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            南航 9.4 年 · 东航 9.6 年 · 国航 10.6 年
-          </div>
-        </LiquidGlassCard>
-
-        <LiquidGlassCard className="p-5" interactive delay={0.1}>
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>宽体机 vs 窄体/支线</span>
-            <Layers className="h-4 w-4 text-indigo-500" />
-          </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-slate-100">
-              {dataset.widebodyTotal}
-            </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">架宽体客机</span>
-          </div>
-          <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            窄体与支线 {dataset.narrowAndRegionalTotal} 架（{dataset.freighterNote}）
-          </div>
-        </LiquidGlassCard>
-
-        <LiquidGlassCard className="p-5" interactive delay={0.14}>
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>国产商飞现役机队</span>
-            <Sparkles className="h-4 w-4 text-rose-500" />
-          </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-slate-100">
-              {comacTotal}
-            </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              架（占比 {((comacTotal / total) * 100).toFixed(2)}%）
-            </span>
-          </div>
-          <div className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-300">
-            {dataset.comacNote}
-          </div>
-        </LiquidGlassCard>
-      </div>
+      <FleetHeroStage
+        dataset={dataset}
+        airbusTotal={airbusTotal}
+        boeingTotal={boeingTotal}
+        comacTotal={comacTotal}
+        onDrilldownManufacturer={onDrilldownManufacturer}
+      />
 
       {/* Manufacturer Split & Big Three Benchmark */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -340,26 +271,20 @@ export function FleetOverview({
 
           <div className="mt-4 flex h-4 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/10">
             <motion.div
-              key={`${dataset.code}-airbus`}
-              initial={{ width: 0 }}
-              animate={{ width: `${(airbusTotal / total) * 100}%` }}
-              transition={{ type: 'spring', stiffness: 120, damping: 22 }}
+              animate={{ width: `${total > 0 ? (airbusTotal / total) * 100 : 0}%` }}
+              transition={{ type: 'spring', stiffness: 180, damping: 26 }}
               className="bg-sky-500"
               title={`Airbus: ${airbusTotal} 架`}
             />
             <motion.div
-              key={`${dataset.code}-boeing`}
-              initial={{ width: 0 }}
-              animate={{ width: `${(boeingTotal / total) * 100}%` }}
-              transition={{ type: 'spring', stiffness: 120, damping: 22, delay: 0.08 }}
+              animate={{ width: `${total > 0 ? (boeingTotal / total) * 100 : 0}%` }}
+              transition={{ type: 'spring', stiffness: 180, damping: 26 }}
               className="bg-indigo-500"
               title={`Boeing: ${boeingTotal} 架`}
             />
             <motion.div
-              key={`${dataset.code}-comac`}
-              initial={{ width: 0 }}
-              animate={{ width: `${(comacTotal / total) * 100}%` }}
-              transition={{ type: 'spring', stiffness: 120, damping: 22, delay: 0.16 }}
+              animate={{ width: `${total > 0 ? (comacTotal / total) * 100 : 0}%` }}
+              transition={{ type: 'spring', stiffness: 180, damping: 26 }}
               className="bg-rose-500"
               title={`COMAC: ${comacTotal} 架`}
             />

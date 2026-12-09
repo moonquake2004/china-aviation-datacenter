@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Calculator, DollarSign, Download, TrendingUp } from 'lucide-react';
 import type { AirlineDataset } from '../data/fleetData';
 import { getFinancialMetricSlots, getFinancialTimeSeries } from '../services/aviationService';
@@ -69,7 +70,7 @@ export function FinancialAnalysisView({ dataset }: FinancialAnalysisViewProps) {
     <div className="space-y-6">
       <SourceProvenanceBar provenance={provenance} />
 
-      <LiquidGlassCard className="p-5">
+      <LiquidGlassCard tilt className="aviation-grid rounded-2xl p-5">
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-500">
             <TrendingUp className="h-5 w-5" />
@@ -92,6 +93,7 @@ export function FinancialAnalysisView({ dataset }: FinancialAnalysisViewProps) {
           return (
             <LiquidGlassCard
               key={slot.key}
+              tilt
               className="p-4"
               interactive={!isMissing}
               delay={Math.min(idx * 0.03, 0.24)}
@@ -145,24 +147,46 @@ export function FinancialAnalysisView({ dataset }: FinancialAnalysisViewProps) {
               <button
                 type="button"
                 onClick={() => setChartMetric('revenue')}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                  chartMetric === 'revenue'
-                    ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
-                }`}
+                className="relative rounded-lg px-2.5 py-1 text-xs font-medium transition-colors"
               >
-                营业收入
+                {chartMetric === 'revenue' && (
+                  <motion.span
+                    layoutId="fin-metric-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-lg bg-sky-500/20 ring-1 ring-sky-500/35"
+                  />
+                )}
+                <span
+                  className={`relative z-10 ${
+                    chartMetric === 'revenue'
+                      ? 'text-sky-700 dark:text-sky-300'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
+                  }`}
+                >
+                  营业收入
+                </span>
               </button>
               <button
                 type="button"
                 onClick={() => setChartMetric('profit')}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                  chartMetric === 'profit'
-                    ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
-                }`}
+                className="relative rounded-lg px-2.5 py-1 text-xs font-medium transition-colors"
               >
-                归母净利润
+                {chartMetric === 'profit' && (
+                  <motion.span
+                    layoutId="fin-metric-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-lg bg-sky-500/20 ring-1 ring-sky-500/35"
+                  />
+                )}
+                <span
+                  className={`relative z-10 ${
+                    chartMetric === 'profit'
+                      ? 'text-sky-700 dark:text-sky-300'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
+                  }`}
+                >
+                  归母净利润
+                </span>
               </button>
             </div>
             <button

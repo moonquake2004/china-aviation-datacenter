@@ -2,8 +2,15 @@
 
 面向航空产业研究、航空公司资产分析与机队管理研究的综合性数据智能平台。
 
+在线预览（GitHub Pages）：https://moonquake2004.github.io/china-aviation-datacenter/
+
 ## 1. 系统架构
 - **前端**：React 18 + TypeScript + Vite 6 + Tailwind CSS v4 + Framer Motion + ECharts（Apple Liquid Glass 浅色/深色双主题）。
+- **视觉与动效引擎**：
+  - 航空指挥台主视觉舞台（`FleetHeroStage`）：航空坐标网格与动态大圆航线弧线、可扇形展开的制造商卡牌叠层、SVG 弧形仪表盘。
+  - 纵向机械滚轮数字（`AnimatedNumber`）：0–9 独立轨道与等宽 `tabular-nums` 排版，切换航司或筛选条件时平滑滚落。
+  - 零重渲染 3D 弹簧倾斜卡片（`LiquidGlassCard`）：基于 `useMotionValue` 与 `useSpring` 驱动空间倾角与高光折射。
+  - 共享布局弹簧胶囊（`layoutId`）与双层模糊交叉淡入状态切换，支持 `MotionConfig reducedMotion="user"` 无障碍减动效。
 - **后端**：Python FastAPI + SQLAlchemy 2.0（默认 SQLite 本地开箱运行，生产环境支持 PostgreSQL 16）。
 - **数据源集成**：
   - 官方财报（A 级）：南航 CZ、国航 CA、东航 MU、海航 HU、春秋 9C、吉祥 HO、华夏 G5 2020–2026H1 定期报告。

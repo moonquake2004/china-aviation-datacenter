@@ -32,7 +32,7 @@ export function AircraftDrawer({
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 38 }}
             onClick={(e) => e.stopPropagation()}
             className="liquid-glass relative flex h-full w-full max-w-xl flex-col rounded-l-3xl border-l shadow-2xl"
           >

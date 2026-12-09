@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { Header, type TabKey } from './components/Header';
 import { FleetOverview } from './components/FleetOverview';
 import { LiveRadarView } from './components/LiveRadarView';
@@ -46,7 +46,8 @@ export function App() {
   const { data: dataset, provenance } = getAirlineDataset(selectedAirline);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#EEF4FB] text-slate-900 transition-colors duration-300 dark:bg-[#050811] dark:text-slate-100">
+    <MotionConfig reducedMotion="user">
+    <div className="studio-grain relative min-h-screen overflow-x-hidden bg-[#EEF4FB] text-slate-900 transition-colors duration-300 dark:bg-[#050811] dark:text-slate-100">
       {/* Ambient Liquid Glass Backdrop Orbs */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-32 -left-24 h-96 w-96 rounded-full bg-sky-400/25 blur-3xl dark:bg-sky-500/18" />
@@ -70,10 +71,10 @@ export function App() {
           <AnimatePresence mode="wait">
             <motion.div
               key={`${selectedAirline}-${activeTab}`}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ type: 'spring', stiffness: 340, damping: 30 }}
+              initial={{ opacity: 0, scale: 0.992 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.992 }}
+              transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
             >
               {activeTab === 'overview' && (
                 <FleetOverview
@@ -117,6 +118,7 @@ export function App() {
         />
       </div>
     </div>
+    </MotionConfig>
   );
 }
 

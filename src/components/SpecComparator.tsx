@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
-import { Trash2, Plus } from 'lucide-react';
+import { Trash2, Plus, Compass } from 'lucide-react';
 import { ALL_AIRCRAFT_SPECS } from '../data/fleetData';
+import { AnimatedNumber } from './AnimatedNumber';
 import { LiquidGlassCard } from './LiquidGlassCard';
 
 interface SpecComparatorProps {
@@ -55,7 +56,62 @@ export function SpecComparator({ compareIds, onToggleCompare }: SpecComparatorPr
           暂无选中的对比机型，请从上方下拉框或“现役机型参数库”中添加。
         </LiquidGlassCard>
       ) : (
-        <LiquidGlassCard className="overflow-hidden">
+        <>
+          {/* 3D Telemetry Comparison Cards */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {selected.map((item, idx) => (
+              <LiquidGlassCard
+                key={item.id}
+                tilt
+                interactive
+                delay={idx * 0.04}
+                className="aviation-grid relative flex flex-col justify-between rounded-2xl p-4"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-700 dark:text-sky-300">
+                      {item.icaoCode}
+                    </span>
+                    <h3 className="mt-1.5 text-sm font-bold text-slate-900 dark:text-white">
+                      {item.model}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onToggleCompare(item.id)}
+                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-200/70 hover:text-rose-500 dark:hover:bg-white/10"
+                    title="移出对比"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                <div className="mt-4 flex items-baseline justify-between border-t border-slate-200/60 pt-3 dark:border-white/10">
+                  <div>
+                    <div className="flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
+                      <Compass className="h-3 w-3 text-sky-500" />
+                      <span>最大航程</span>
+                    </div>
+                    <div className="mt-0.5 flex items-baseline gap-1">
+                      <AnimatedNumber
+                        value={item.rangeKm}
+                        className="text-xl font-bold text-slate-900 dark:text-white"
+                      />
+                      <span className="text-[10px] text-slate-500">km</span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400">巡航马赫</div>
+                    <div className="mt-0.5 font-mono text-sm font-semibold text-indigo-600 dark:text-indigo-300">
+                      {item.cruiseMach}
+                    </div>
+                  </div>
+                </div>
+              </LiquidGlassCard>
+            ))}
+          </div>
+
+          <LiquidGlassCard className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-xs">
               <thead className="border-b border-slate-200/70 bg-slate-100/60 dark:border-white/10 dark:bg-slate-950/40">
@@ -230,6 +286,7 @@ export function SpecComparator({ compareIds, onToggleCompare }: SpecComparatorPr
             </table>
           </div>
         </LiquidGlassCard>
+        </>
       )}
     </div>
   );

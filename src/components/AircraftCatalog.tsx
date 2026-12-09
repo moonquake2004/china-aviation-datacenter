@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Search, Plus, Check, ChevronRight } from 'lucide-react';
 import {
   ALL_AIRCRAFT_SPECS,
@@ -8,6 +8,7 @@ import {
   type AirlineDataset,
   type Manufacturer,
 } from '../data/fleetData';
+import { AnimatedNumber } from './AnimatedNumber';
 import { LiquidGlassCard } from './LiquidGlassCard';
 
 interface AircraftCatalogProps {
@@ -68,35 +69,63 @@ export function AircraftCatalog({
       <LiquidGlassCard className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/50 p-1 dark:border-white/10 dark:bg-white/5">
-            {MANUFACTURERS.map((m) => (
-              <button
-                key={m}
-                onClick={() => setMfgFilter(m)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                  mfgFilter === m
-                    ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                }`}
-              >
-                {m}
-              </button>
-            ))}
+            {MANUFACTURERS.map((m) => {
+              const active = mfgFilter === m;
+              return (
+                <button
+                  key={m}
+                  onClick={() => setMfgFilter(m)}
+                  className="relative rounded-lg px-2.5 py-1 text-xs font-medium transition-colors"
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="catalog-mfg-pill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-lg bg-sky-500/20 ring-1 ring-sky-500/35"
+                    />
+                  )}
+                  <span
+                    className={`relative z-10 ${
+                      active
+                        ? 'text-sky-700 dark:text-sky-300'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {m}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/80 bg-white/50 p-1 dark:border-white/10 dark:bg-white/5">
-            {CATEGORIES.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCatFilter(c)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                  catFilter === c
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-white/15 dark:text-slate-100'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                }`}
-              >
-                {c}
-              </button>
-            ))}
+            {CATEGORIES.map((c) => {
+              const active = catFilter === c;
+              return (
+                <button
+                  key={c}
+                  onClick={() => setCatFilter(c)}
+                  className="relative rounded-lg px-2.5 py-1 text-xs font-medium transition-colors"
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="catalog-cat-pill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-xs dark:bg-white/15"
+                    />
+                  )}
+                  <span
+                    className={`relative z-10 ${
+                      active
+                        ? 'text-slate-900 dark:text-slate-100'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {c}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -115,7 +144,10 @@ export function AircraftCatalog({
       <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>
           {dataset.shortName}共检索到{' '}
-          <strong className="text-slate-900 tabular-nums dark:text-slate-200">{filtered.length}</strong>{' '}
+          <AnimatedNumber
+            value={filtered.length}
+            className="font-bold text-slate-900 dark:text-slate-200"
+          />{' '}
           款现役主力机型
         </span>
         <span>点击卡片查看完整客舱布局与航线定位</span>
@@ -128,7 +160,8 @@ export function AircraftCatalog({
             <LiquidGlassCard
               key={item.id}
               interactive
-              delay={Math.min(idx * 0.03, 0.25)}
+              tilt
+              delay={Math.min(idx * 0.025, 0.2)}
               onClick={() => onSelectAircraft(item)}
               className="group flex flex-col justify-between p-5"
             >
@@ -196,14 +229,25 @@ export function AircraftCatalog({
                     e.stopPropagation();
                     onToggleCompare(item.id);
                   }}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1 overflow-hidden rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                     isCompared
                       ? 'bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/30 dark:text-emerald-300'
                       : 'bg-slate-200/70 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/15'
                   }`}
                 >
-                  {isCompared ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                  <span>{isCompared ? '已加入对比' : '加入对比'}</span>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={isCompared ? 'added' : 'add'}
+                      initial={{ opacity: 0, filter: 'blur(2px)', scale: 0.95 }}
+                      animate={{ opacity: 1, filter: 'blur(0px)', scale: 1 }}
+                      exit={{ opacity: 0, filter: 'blur(2px)', scale: 0.95 }}
+                      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                      className="inline-flex items-center gap-1"
+                    >
+                      {isCompared ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                      <span>{isCompared ? '已加入对比' : '加入对比'}</span>
+                    </motion.span>
+                  </AnimatePresence>
                 </motion.button>
 
                 <span className="inline-flex items-center gap-0.5 text-xs font-medium text-sky-600 transition-transform group-hover:translate-x-0.5 dark:text-sky-400">

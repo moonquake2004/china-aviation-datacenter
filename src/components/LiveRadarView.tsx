@@ -16,6 +16,7 @@ import {
   Minus,
 } from 'lucide-react';
 import { EChartBox } from './EChartBox';
+import { AnimatedNumber } from './AnimatedNumber';
 import { LiquidGlassCard } from './LiquidGlassCard';
 
 interface LiveAircraftState {
@@ -584,20 +585,34 @@ export function LiveRadarView() {
       {/* Control Bar */}
       <LiquidGlassCard className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          {AIRSPACE_PRESETS.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => setPreset(p)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
-                preset.id === p.id
-                  ? 'bg-sky-500/20 text-sky-700 ring-1 ring-sky-500/40 dark:text-sky-300'
-                  : 'bg-white/50 text-slate-600 hover:text-slate-900 dark:bg-white/5 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
-            >
-              <span className="mr-1.5 font-mono text-[10px] opacity-75">{p.code}</span>
-              <span>{p.name}</span>
-            </button>
-          ))}
+          {AIRSPACE_PRESETS.map((p) => {
+            const active = preset.id === p.id;
+            return (
+              <button
+                key={p.id}
+                onClick={() => setPreset(p)}
+                className="relative rounded-xl px-3 py-1.5 text-xs font-medium transition-colors"
+              >
+                {active && (
+                  <motion.span
+                    layoutId="radar-preset-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-xl bg-sky-500/20 ring-1 ring-sky-500/40"
+                  />
+                )}
+                <span
+                  className={`relative z-10 ${
+                    active
+                      ? 'text-sky-700 dark:text-sky-300'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <span className="mr-1.5 font-mono text-[10px] opacity-75">{p.code}</span>
+                  <span>{p.name}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-3">
@@ -632,51 +647,61 @@ export function LiveRadarView() {
 
       {/* Live Telemetry KPIs */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <LiquidGlassCard className="p-4" interactive>
+        <LiquidGlassCard tilt className="p-4" interactive>
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>当前空域实时在飞</span>
             <Radio className="h-4 w-4 text-emerald-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-slate-900 tabular-nums dark:text-slate-100">
-            {aircraftList.length} 架
+          <div className="mt-2 flex items-baseline gap-1 text-2xl font-bold text-slate-900 tabular-nums dark:text-slate-100">
+            <AnimatedNumber value={aircraftList.length} />
+            <span className="text-sm font-medium text-slate-500 dark:text-slate-400">架</span>
           </div>
           <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
             南航 {counts.cz} · 国航 {counts.ca} · 东航 {counts.mu} · 其他国内 {counts.otherDom} · 外航 {counts.intl}
           </div>
         </LiquidGlassCard>
 
-        <LiquidGlassCard className="p-4" interactive>
+        <LiquidGlassCard tilt className="p-4" interactive>
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>枢纽波次姿态分布</span>
             <Activity className="h-4 w-4 text-sky-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-slate-900 tabular-nums dark:text-slate-100">
-            {counts.climbing} / {counts.descending}
+          <div className="mt-2 flex items-baseline gap-1 text-2xl font-bold text-slate-900 tabular-nums dark:text-slate-100">
+            <AnimatedNumber value={counts.climbing} />
+            <span className="text-slate-400">/</span>
+            <AnimatedNumber value={counts.descending} />
           </div>
           <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
             爬升离港 {counts.climbing} · 下降进港 {counts.descending} · 平飞 {counts.cruising}
           </div>
         </LiquidGlassCard>
 
-        <LiquidGlassCard className="p-4" interactive>
+        <LiquidGlassCard tilt className="p-4" interactive>
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>平均巡航气压高度</span>
             <Compass className="h-4 w-4 text-indigo-500" />
           </div>
           <div className="mt-2 text-2xl font-bold text-slate-900 tabular-nums dark:text-slate-100">
-            {filteredList.length > 0
-              ? `${Math.round(
-                  filteredList.reduce((s, a) => s + (a.baroAltitudeM ?? 0), 0) /
-                    filteredList.length
-                ).toLocaleString()} m`
-              : '--'}
+            {filteredList.length > 0 ? (
+              <span className="inline-flex items-baseline gap-1">
+                <AnimatedNumber
+                  value={Math.round(
+                    filteredList.reduce((s, a) => s + (a.baroAltitudeM ?? 0), 0) /
+                      filteredList.length
+                  )}
+                />
+                <span className="text-sm font-medium text-slate-500 dark:text-slate-400">m</span>
+              </span>
+            ) : (
+              '--'
+            )}
           </div>
           <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
             来自 OpenSky baro_altitude
           </div>
         </LiquidGlassCard>
 
-        <LiquidGlassCard className="p-4" interactive>
+        <LiquidGlassCard tilt className="p-4" interactive>
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>平均实时地速</span>
             <Plane className="h-4 w-4 text-rose-500" />

@@ -195,7 +195,7 @@ export function CompetitivenessView() {
 
       {/* Radar + Listed Airlines Visual Bars */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
-        <LiquidGlassCard className="p-5 lg:col-span-1">
+        <LiquidGlassCard tilt className="p-5 lg:col-span-1">
           <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
             五维竞争力雷达图
           </h3>
@@ -206,7 +206,7 @@ export function CompetitivenessView() {
         </LiquidGlassCard>
 
         {listedBars.map((group, gIdx) => (
-          <LiquidGlassCard key={group.title} className="p-5" delay={(gIdx + 1) * 0.04}>
+          <LiquidGlassCard key={group.title} tilt className="p-5" delay={(gIdx + 1) * 0.04}>
             <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
               {group.title}
             </h3>
